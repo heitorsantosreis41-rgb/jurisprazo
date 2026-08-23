@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JurisPrazo — Gestão de prazos jurídicos</title>
+<meta name="theme-color" content="#0f766e">
+<style>
+:root{
+  --bg:#fafaf8; --bg-soft:#f2f2f0; --surface:#ffffff; --surface-2:#f7f7f5;
+  --border:#e6e6e3; --border-2:#dcdcda;
+  --text:#1a1a1a; --muted:#6b6b66; --muted-2:#9a9a94;
+  --accent:#0f766e; --accent-2:#0d9488; --accent-soft:#e6f4f2;
+  --critical:#dc2626; --critical-soft:#fdecec;
+  --warning:#ea580c; --warning-soft:#fdf1e7;
+  --ok:#16a34a; --ok-soft:#e9f7ee;
+  --done:#6b7280; --done-soft:#eef0f3;
+  --shadow:0 1px 3px rgba(0,0,0,.05),0 8px 24px rgba(0,0,0,.06);
+  --radius:14px; --radius-sm:10px;
+  --font:'Inter','Segoe UI',system-ui,-apple-system,sans-serif;
+}
+[data-theme="dark"]{
+  --bg:#141413; --bg-soft:#1b1b1a; --surface:#1e1e1d; --surface-2:#242423;
+  --border:#333332; --border-2:#424240;
+  --text:#ececea; --muted:#9a9a95; --muted-2:#6e6e6a;
+  --accent:#14b8a6; --accent-2:#2dd4bf; --accent-soft:#123330;
+  --critical:#f87171; --critical-soft:#3a1f1f;
+  --warning:#fb923c; --warning-soft:#3a2816;
+  --ok:#4ade80; --ok-soft:#173024;
+  --done:#a1a1aa; --done-soft:#2c2c30;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea,select{font-family:inherit;font-size:14px;color:var(--text)}
+a{color:var(--accent);text-decoration:none}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:8px}
+::-webkit-scrollbar-track{background:transparent}
+.hidden{display:none!important}
+
+/* LOGIN */
+#loginScreen{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:100;overflow:auto;padding:20px}
+.login-grid{display:grid;grid-template-columns:1.05fr .95fr;max-width:1000px;width:100%;min-height:540px;border-radius:20px;overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--border);background:var(--surface)}
+.login-brand{background:linear-gradient(150deg,#0f766e,#134e4a 60%,#0d3b3a);color:#fff;padding:48px;display:flex;flex-direction:column;justify-content:space-between}
+.login-brand h1{font-size:30px;letter-spacing:-.5px}
+.login-brand p{color:#b8e6e0;margin-top:14px;max-width:380px}
+.login-brand .fl{margin-top:34px;display:flex;flex-direction:column;gap:14px}
+.login-brand .fl div{display:flex;gap:12px;align-items:flex-start;color:#e6f7f5}
+.login-brand .fl span{background:rgba(255,255,255,.14);border-radius:8px;padding:2px 7px;font-size:14px;flex-shrink:0}
+.login-form{padding:56px 48px;display:flex;flex-direction:column;justify-content:center}
+.login-form h2{font-size:22px;margin-bottom:4px}
+.login-form .sub{color:var(--muted);margin-bottom:30px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.field input,.field select{width:100%;padding:11px 13px;border:1px solid var(--border-2);border-radius:var(--radius-sm);background:var(--surface);transition:.15s}
+.field input:focus,.field select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border-radius:var(--radius-sm);font-weight:600;font-size:14px;transition:.15s;border:1px solid transparent;white-space:nowrap}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent-2)}
+.btn-outline{border-color:var(--border-2);color:var(--text)}
+.btn-outline:hover{background:var(--surface-2)}
+.btn-soft{background:var(--accent-soft);color:var(--accent)}
+.btn-soft:hover{filter:brightness(.97)}
+.btn-danger{background:var(--critical);color:#fff}
+.btn-ghost{color:var(--critical)}
+.btn-block{width:100%}
+.btn-sm{padding:6px 11px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.login-demo{margin-top:22px;padding:14px;border:1px dashed var(--border-2);border-radius:var(--radius-sm);background:var(--bg-soft);font-size:13px;color:var(--muted)}
+.login-demo b{color:var(--text)}
+.errline{color:var(--critical);font-size:13px;margin-top:8px;min-height:18px}
+.auth-tabs{display:flex;background:var(--surface-2);border-radius:10px;padding:4px;margin-bottom:22px;gap:4px}
+.auth-tab{flex:1;text-align:center;padding:9px;border-radius:8px;font-weight:600;font-size:13.5px;color:var(--muted);cursor:pointer;transition:.15s}
+.auth-tab.active{background:var(--surface);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.auth-tab:hover:not(.active){color:var(--text)}
+.auth-pane h2{font-size:22px;margin-bottom:4px}
+.auth-pane .sub{color:var(--muted);margin-bottom:24px}
+.checkbox{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted);cursor:pointer}
+.checkbox input{width:16px;height:16px;accent-color:var(--accent);cursor:pointer}
+.link{color:var(--accent);font-size:13px;font-weight:600;padding:2px}
+.link:hover{text-decoration:underline}
+
+/* LAYOUT */
+#app{display:flex;height:100vh;overflow:hidden}
+#sidebar{width:250px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:40}
+.side-logo{padding:18px 18px 14px;display:flex;align-items:center;gap:11px;border-bottom:1px solid var(--border)}
+.logo-mark{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#0f766e,#0d9488);display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px}
+.side-logo b{font-size:16px;letter-spacing:-.3px;display:block}
+.side-logo small{font-size:11px;color:var(--muted)}
+.side-search{padding:12px 14px 4px}
+.side-search input{width:100%;padding:8px 11px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);font-size:13px}
+.side-search input:focus{outline:none;border-color:var(--accent);background:var(--surface)}
+.nav{flex:1;overflow-y:auto;padding:6px 10px 10px}
+.nav-group-label{font-size:11px;color:var(--muted-2);text-transform:uppercase;letter-spacing:.6px;padding:16px 10px 6px;font-weight:700}
+.nav-item{display:flex;align-items:center;gap:11px;padding:8.5px 11px;border-radius:8px;color:var(--text);font-weight:500;font-size:14px;margin-bottom:1px;transition:.12s;cursor:pointer}
+.nav-item .ic{font-size:16px;width:20px;text-align:center}
+.nav-item:hover{background:var(--surface-2)}
+.nav-item.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.nav-item .badge{margin-left:auto;background:var(--critical);color:#fff;font-size:11px;font-weight:700;border-radius:20px;padding:1px 8px}
+.side-footer{padding:12px 14px;border-top:1px solid var(--border)}
+.side-user{display:flex;align-items:center;gap:10px}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0}
+.side-user b{font-size:13px;display:block}
+.side-user small{display:block;color:var(--muted);font-size:11px}
+.side-user .logout{margin-left:auto;color:var(--muted);font-size:16px;cursor:pointer}
+.side-user .logout:hover{color:var(--critical)}
+
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+#topbar{height:56px;flex-shrink:0;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;padding:0 22px}
+#topTitle{font-size:15px;font-weight:600}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
+.icon-btn{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--muted);position:relative;flex-shrink:0}
+.icon-btn:hover{background:var(--surface-2);color:var(--text)}
+.icon-btn .dot{position:absolute;top:7px;right:7px;width:8px;height:8px;background:var(--critical);border-radius:50%;border:2px solid var(--surface)}
+.menu-btn{display:none}
+#content{flex:1;overflow-y:auto;padding:26px 32px 60px}
+
+/* CARDS / GRID */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card-pad{padding:20px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.section-title{font-size:16px;font-weight:700;letter-spacing:-.3px;margin:4px 0}
+.section-sub{color:var(--muted);font-size:13px;margin-bottom:16px}
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.page-head h1{font-size:24px;letter-spacing:-.6px;font-weight:700}
+.page-head .desc{color:var(--muted);font-size:13.5px;margin-top:4px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600;white-space:nowrap}
+.chip.crit{background:var(--critical-soft);color:var(--critical)}
+.chip.warn{background:var(--warning-soft);color:var(--warning)}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.done{background:var(--done-soft);color:var(--done)}
+.chip.muted{background:var(--surface-2);color:var(--muted)}
+.empty{text-align:center;color:var(--muted-2);padding:50px 20px}
+.empty .big{font-size:42px;margin-bottom:10px}
+.mb16{margin-bottom:16px}
+.mt16{margin-top:16px}
+.flex{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.spacer{flex:1}
+.mono{font-family:ui-monospace,'SF Mono',Consolas,monospace;font-size:12.5px;color:var(--accent);font-weight:600}
+
+/* STATS */
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;display:flex;gap:14px;align-items:flex-start;box-shadow:var(--shadow);cursor:pointer;transition:.15s}
+.stat-card:hover{transform:translateY(-2px);border-color:var(--accent)}
+.stat-card .sic{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.stat-card b{font-size:26px;letter-spacing:-.5px;line-height:1}
+.stat-card .lbl{color:var(--muted);font-size:13px;margin-top:5px}
+
+/* TABLE */
+.table{width:100%;border-collapse:collapse}
+.table th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted-2);font-weight:700;padding:10px 14px;border-bottom:1px solid var(--border)}
+.table td{padding:12px 14px;border-bottom:1px solid var(--border);font-size:13.5px;vertical-align:middle}
+.table tr:last-child td{border-bottom:none}
+.table tbody tr{cursor:pointer}
+.table tbody tr:hover{background:var(--surface-2)}
+
+/* DEADLINE CARD */
+.dline-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);border-left:4px solid var(--muted-2);display:flex;flex-direction:column;gap:10px;cursor:pointer;transition:.15s}
+.dline-card:hover{border-color:var(--accent)}
+.dline-card.crit{border-left-color:var(--critical)}
+.dline-card.warn{border-left-color:var(--warning)}
+.dline-card.ok{border-left-color:var(--ok)}
+.dline-card.done{border-left-color:var(--done)}
+.dline-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dline-title{font-weight:700;font-size:14.5px}
+.dline-meta{color:var(--muted);font-size:12.5px;display:flex;flex-direction:column;gap:2px}
+.dline-foot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);padding-top:10px}
+.dline-date{font-size:12.5px;color:var(--muted)}
+
+/* TIMELINE */
+.timeline{position:relative;padding-left:26px}
+.timeline::before{content:'';position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:var(--border)}
+.tl-item{position:relative;padding:0 0 20px}
+.tl-item:last-child{padding-bottom:0}
+.tl-item::before{content:'';position:absolute;left:-24px;top:4px;width:14px;height:14px;border-radius:50%;background:var(--surface);border:3px solid var(--accent)}
+.tl-item.done::before{border-color:var(--done)}
+.tl-item.warn::before{border-color:var(--warning)}
+.tl-item.crit::before{border-color:var(--critical)}
+.tl-item .d{font-size:12px;color:var(--muted);font-weight:600}
+.tl-item .t{font-size:14px;font-weight:600}
+.tl-item .s{font-size:13px;color:var(--muted)}
+
+/* MODAL */
+#modalBackdrop{position:fixed;inset:0;background:rgba(15,23,20,.45);backdrop-filter:blur(3px);z-index:200;display:flex;align-items:center;justify-content:center;padding:18px;opacity:0;pointer-events:none;transition:.18s}
+#modalBackdrop.open{opacity:1;pointer-events:auto}
+#modal{background:var(--surface);border-radius:16px;max-width:660px;width:100%;max-height:92vh;overflow-y:auto;box-shadow:var(--shadow);border:1px solid var(--border);transform:translateY(12px);transition:.2s}
+#modalBackdrop.open #modal{transform:translateY(0)}
+.modal-head{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--surface);z-index:2}
+.modal-head b{font-size:17px}
+.modal-body{padding:22px 24px}
+.modal-foot{padding:16px 24px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px;position:sticky;bottom:0;background:var(--surface)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:18px;flex-wrap:wrap}
+.tab{padding:9px 15px;font-weight:600;font-size:13.5px;color:var(--muted);border-bottom:2px solid transparent;cursor:pointer}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tab-pane{display:none}
+.tab-pane.active{display:block}
+
+/* CALENDAR */
+.cal-toolbar{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.cal-toolbar .month-title{font-size:18px;font-weight:700;letter-spacing:-.3px;margin:0 8px;min-width:170px;text-align:center}
+.seg-group{display:flex;border:1px solid var(--border);border-radius:9px;overflow:hidden}
+.seg{background:var(--surface);padding:6px 14px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer}
+.seg.active{background:var(--accent);color:#fff}
+.cal-month{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-dow{font-size:11.5px;font-weight:700;color:var(--muted-2);text-align:center;padding:6px 0;text-transform:uppercase}
+.cal-cell{min-height:92px;border:1px solid var(--border);border-radius:8px;padding:5px 6px;background:var(--surface);font-size:12px;cursor:pointer;transition:.12s}
+.cal-cell:hover{border-color:var(--accent)}
+.cal-cell.other{background:var(--bg-soft);color:var(--muted-2)}
+.cal-cell.today{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.cal-cell .dnum{font-size:12.5px;font-weight:600;color:var(--muted)}
+.cal-cell.today .dnum{color:var(--accent)}
+.cal-item{font-size:11px;padding:2px 6px;border-radius:5px;margin-top:3px;font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer}
+.cal-item.crit{background:var(--critical-soft);color:var(--critical)}
+.cal-item.warn{background:var(--warning-soft);color:var(--warning)}
+.cal-item.ok{background:var(--ok-soft);color:var(--ok)}
+.cal-item.done{background:var(--done-soft);color:var(--done)}
+.cal-legend{display:flex;gap:16px;margin-top:14px;flex-wrap:wrap}
+.cal-legend .li{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted)}
+.cal-legend .sw{width:12px;height:12px;border-radius:4px}
+
+/* NOTIFICATIONS */
+.notif-item{display:flex;gap:13px;padding:15px 18px;border-bottom:1px solid var(--border);cursor:pointer;transition:.12s}
+.notif-item:hover{background:var(--surface-2)}
+.notif-item.unread{background:var(--accent-soft)}
+.notif-item .nic{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.notif-item b{font-size:14px}
+.notif-item p{color:var(--muted);font-size:13px}
+.notif-item .time{font-size:11.5px;color:var(--muted-2);margin-top:2px}
+.notif-item .nactions{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}
+
+/* CONFIG */
+.setting-row{display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:1px solid var(--border);gap:16px}
+.setting-row:last-child{border-bottom:none}
+.setting-row b{font-size:14.5px}
+.setting-row p{color:var(--muted);font-size:13px;margin-top:2px;max-width:480px}
+.switch{position:relative;width:44px;height:25px;flex-shrink:0}
+.switch input{opacity:0;width:100%;height:100%;position:absolute;cursor:pointer;z-index:2}
+.switch .track{position:absolute;inset:0;background:var(--border-2);border-radius:20px;transition:.2s}
+.switch .track::after{content:'';position:absolute;top:3px;left:3px;width:19px;height:19px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.switch input:checked+.track{background:var(--accent)}
+.switch input:checked+.track::after{left:22px}
+
+/* TOAST */
+#toasts{position:fixed;bottom:20px;right:20px;z-index:500;display:flex;flex-direction:column;gap:10px}
+.toast{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:10px;padding:13px 17px;box-shadow:var(--shadow);min-width:260px;max-width:360px;animation:slideIn .25s ease}
+.toast.ok{border-left-color:var(--ok)}
+.toast.crit{border-left-color:var(--critical)}
+.toast b{display:block;font-size:13.5px}
+@keyframes slideIn{from{transform:translateX(30px);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* EXTRACTION / REVIEW */
+.fld{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field-cell{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:9px 12px}
+.field-cell .k{font-size:11px;color:var(--muted-2);text-transform:uppercase;letter-spacing:.4px;font-weight:700}
+.field-cell .v{font-size:14px;font-weight:600;margin-top:2px;word-break:break-word}
+.field-cell .empty-v{color:var(--muted-2);font-weight:400;font-style:italic;font-size:13px}
+.warn-banner{margin-top:16px;padding:13px 15px;border-radius:var(--radius-sm);background:var(--critical-soft);color:var(--critical);font-size:13.5px;border:1px solid var(--critical);display:flex;gap:10px;align-items:flex-start}
+.confirm-banner{margin-top:16px;padding:13px 15px;border-radius:var(--radius-sm);background:var(--warning-soft);color:var(--warning);font-size:13.5px;border:1px solid var(--warning);display:flex;gap:10px;align-items:flex-start}
+.prazo-box{background:var(--accent-soft);border-radius:var(--radius);padding:20px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+.prazo-box .p .k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;font-weight:700}
+.prazo-box .p .v{font-size:20px;font-weight:800;margin-top:3px;letter-spacing:-.3px}
+.prazo-box .p .v.big{font-size:26px;color:var(--accent)}
+.prazo-box .p .sub{font-size:12px;color:var(--muted);margin-top:2px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kv .k{font-size:12px;color:var(--muted-2);text-transform:uppercase;letter-spacing:.4px;font-weight:700}
+.kv .v{font-size:14.5px;font-weight:600}
+.log-item{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;align-items:center}
+.log-item:last-child{border-bottom:none}
+.log-item .when{color:var(--muted-2);font-size:12px;white-space:nowrap}
+.log-item .who{color:var(--accent);font-weight:600;white-space:nowrap}
+textarea.txtarea{width:100%;min-height:150px;border:1px solid var(--border-2);border-radius:var(--radius-sm);padding:13px;resize:vertical;background:var(--surface)}
+textarea.txtarea:focus{outline:none;border-color:var(--accent)}
+.dropzone{border:2px dashed var(--border-2);border-radius:var(--radius-sm);padding:36px 20px;text-align:center;color:var(--muted);transition:.15s;cursor:pointer}
+.dropzone:hover,.dropzone.drag{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.dropzone .dz-ic{font-size:36px;margin-bottom:8px}
+.msg{font-size:13px;color:var(--muted);margin-top:8px}
+
+@media(max-width:1100px){.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){
+  .login-grid{grid-template-columns:1fr}
+  .login-brand{display:none}
+  #sidebar{position:fixed;left:-250px;z-index:160;box-shadow:var(--shadow);transition:left .25s;width:250px}
+  #sidebar.open{left:0}
+  .menu-btn{display:flex}
+  #content{padding:20px 16px 40px}
+  #topbar{padding:0 14px}
+}
+@media(max-width:640px){.g2,.g3,.g4{grid-template-columns:1fr}.fld,.kv{grid-template-columns:1fr}.prazo-box{grid-template-columns:1fr}.hide-sm{display:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ===== PORTA DE ACESSO (LICENÇA) ===== -->
+<!-- ===== LOGIN ===== -->
+<div id="loginScreen" class="hidden">
+  <div class="login-grid">
+    <div class="login-brand">
+      <div>
+        <div class="logo-mark" style="width:44px;height:44px;font-size:22px;margin-bottom:18px">⚖️</div>
+        <h1>JurisPrazo</h1>
+        <p>Gestão inteligente de intimações e prazos processuais para advogados — capture, calcule e nunca mais perca um prazo.</p>
+      </div>
+      <div class="fl">
+        <div><span>📥</span><div>Captura de intimações com extração automática por IA</div></div>
+        <div><span>📅</span><div>Cálculo configurável de prazos processuais</div></div>
+        <div><span>🔔</span><div>Alertas 2 dias antes do vencimento</div></div>
+        <div><span>🔐</span><div>Segurança, autenticação e dados por usuário</div></div>
+      </div>
+    </div>
+    <div class="login-form">
+      <div class="auth-tabs" id="authTabs">
+        <div class="auth-tab active" data-a="login" onclick="showAuth('login')">Entrar</div>
+        <div class="auth-tab" data-a="register" onclick="showAuth('register')">Criar conta</div>
+      </div>
+
+      <!-- LOGIN -->
+      <div class="auth-pane" id="auth-login">
+        <h2>Entrar no JurisPrazo</h2>
+        <p class="sub">Acesse seu painel jurídico seguro.</p>
+        <div class="field"><label>E-mail</label><input id="loginEmail" type="email" placeholder="seu@email.com"></div>
+        <div class="field"><label>Senha</label><input id="loginPass" type="password" placeholder="Sua senha" onkeydown="if(event.key==='Enter')doLogin()"></div>
+        <div class="flex" style="justify-content:space-between;align-items:center;margin:-4px 0 14px">
+          <label class="checkbox"><input type="checkbox" id="rememberMe" checked><span>Lembrar-me</span></label>
+          <button class="link" onclick="doRecover()">Esqueci a senha</button>
+        </div>
+        <div class="errline" id="loginErr"></div>
+        <button class="btn btn-primary btn-block" onclick="doLogin()">Entrar →</button>
+        <div class="login-demo">💡 Ainda não tem conta? Clique em <b>Criar conta</b> acima. Seus dados ficam <b>salvos na nuvem</b> e sincronizam em qualquer aparelho.</div>
+      </div>
+
+      <!-- CADASTRO -->
+      <div class="auth-pane hidden" id="auth-register">
+        <h2>Crie sua conta</h2>
+        <p class="sub">Comece a gerenciar seus prazos jurídicos.</p>
+        <div class="field"><label>Nome completo</label><input id="regName" type="text" placeholder="Seu nome"></div>
+        <div class="field"><label>E-mail</label><input id="regEmail" type="email" placeholder="voce@escritorio.com"></div>
+        <div class="field"><label>Código de licença</label><input id="regCode" type="text" placeholder="Código enviado pelo responsável" onkeydown="if(event.key==='Enter')doRegister()"></div>
+        <div class="fld" style="margin-bottom:16px">
+          <div class="field" style="margin-bottom:0"><label>Senha</label><input id="regPass" type="password" placeholder="Mínimo 6 caracteres"></div>
+          <div class="field" style="margin-bottom:0"><label>Confirmar senha</label><input id="regPass2" type="password" onkeydown="if(event.key==='Enter')doRegister()"></div>
+        </div>
+        <div class="errline" id="regErr"></div>
+        <button class="btn btn-primary btn-block" onclick="doRegister()">Criar conta →</button>
+        <div class="login-demo">💡 Ao criar a conta, seus dados e prazos ficam <b>separados e protegidos</b> por usuário.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== RECUPERAÇÃO DE SENHA ===== -->
+<div id="recoverScreen" class="hidden" style="position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:110;overflow:auto;padding:20px">
+  <div style="width:100%;max-width:420px">
+    <div style="text-align:center;margin-bottom:22px"><div class="logo-mark" style="width:44px;height:44px;font-size:22px;margin:0 auto 14px">🔐</div><h1 style="font-size:24px">Definir nova senha</h1><p style="color:var(--muted);margin-top:6px">Escolha sua nova senha para acessar o painel.</p></div>
+    <div class="card card-pad" style="max-width:420px">
+      <div class="field" style="margin-bottom:14px"><label>Nova senha</label><input id="recPass" type="password" placeholder="Mínimo 6 caracteres"></div>
+      <div class="field" style="margin-bottom:14px"><label>Confirmar nova senha</label><input id="recPass2" type="password" placeholder="Repita a senha" onkeydown="if(event.key==='Enter')salvarNovaSenha()"></div>
+      <div class="errline" id="recErr"></div>
+      <button class="btn btn-primary btn-block" onclick="salvarNovaSenha()">Salvar nova senha</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== APP ===== -->
+<div id="app" class="hidden">
+  <aside id="sidebar">
+    <div class="side-logo">
+      <div class="logo-mark">⚖️</div>
+      <div style="min-width:0"><b>JurisPrazo</b><small>Painel Jurídico</small></div>
+    </div>
+    <nav class="nav" id="sideNav"></nav>
+    <div class="side-footer">
+      <div class="side-user">
+        <div class="avatar" id="userAvatar"></div>
+        <div style="min-width:0"><b id="userName"></b><small id="userEmail"></small></div>
+        <span class="logout" title="Sair" onclick="logout()">⎋</span>
+      </div>
+    </div>
+  </aside>
+
+  <div id="main">
+    <header id="topbar">
+      <button class="icon-btn menu-btn" onclick="toggleSidebar()">☰</button>
+      <div id="topTitle">Início</div>
+      <div class="top-actions">
+        <button class="icon-btn hide-sm" onclick="nav('notificacoes')"><span>🔔</span><span class="dot" id="bellDot"></span></button>
+        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()">🌙</button>
+        <button class="btn btn-primary btn-sm hide-sm" onclick="openNewIntimacao()">+ Nova Intimação</button>
+      </div>
+    </header>
+    <main id="content"></main>
+  </div>
+</div>
+
+<!-- ===== MODAL ===== -->
+<div id="modalBackdrop" onclick="if(event.target===this)closeModal()"><div id="modal"></div></div>
+<div id="toasts"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+/* =========================================================
+   JurisPrazo — aplicação single-file (com nuvem Supabase)
+   ========================================================= */
+const NS='jurisprazo_';
+const MENU=[
+  {id:'inicio',ic:'🏠',label:'Início',group:'Principal'},
+  {id:'intimacoes',ic:'📥',label:'Intimações',group:'Principal',badge:'count_new'},
+  {id:'processos',ic:'⚖️',label:'Processos',group:'Principal'},
+  {id:'calendario',ic:'📅',label:'Calendário',group:'Principal'},
+  {id:'prazos',ic:'⏰',label:'Prazos',group:'Principal',badge:'count_near'},
+  {id:'tarefas',ic:'✅',label:'Tarefas',group:'Gestão'},
+  {id:'notificacoes',ic:'🔔',label:'Notificações',group:'Gestão',badge:'count_unread'},
+  {id:'relatorios',ic:'📊',label:'Relatórios',group:'Gestão'},
+  {id:'configuracoes',ic:'⚙️',label:'Configurações',group:'Sistema'},
+  {id:'restrita',ic:'🔐',label:'Área restrita',group:'Sistema'},
+];
+let DB=null,SESSION=null,ROUTE='inicio',CALVIEW='month',CALCUR=new Date(),PENDING=null,RESTRITA_LOCKED=true;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- DATAS ---------- */
+const parseYMD=s=>new Date(s+'T12:00:00');
+const fmt=s=>s?parseYMD(s).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'}):'—';
+const fmtW=s=>s?parseYMD(s).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',weekday:'short'}):'—';
+const relDays=s=>Math.round((parseYMD(s)-new Date())/86400000);
+const todayIso=()=>iso(new Date());
+const iso=d=>d.toISOString().slice(0,10);
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x;};
+const ymdRel=n=>iso(addDays(new Date(),n));
+const MONTHS=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const DIAS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+
+/* ---------- DADOS DE DEMONSTRAÇÃO ---------- */
+function seed(){
+  return {user:{nome:'Helena Duarte',email:'advogado@jurisprazo.com.br'},
+    procs:[
+      {id:'p1',numero:'0001234-56.2026.8.00.0001',cliente:'Empresa XYZ Ltda',tribunal:'Tribunal de Justiça de SP',vara:'1ª Vara Cível',parte:'João Silva',advogado:'Dr. Helena Duarte',tipo:'Cível'},
+      {id:'p2',numero:'0009876-54.2025.8.02.0103',cliente:'Maria Oliveira',tribunal:'Tribunal de Justiça de AL',vara:'2ª Vara de Família',parte:'Carlos Pereira',advogado:'Dr. Rafael Lima',tipo:'Família'},
+      {id:'p3',numero:'0001111-22.2024.5.03.0011',cliente:'Fábrica Alfa',tribunal:'TRT da 3ª Região',vara:'3ª Vara do Trabalho',parte:'Sindicato dos Trabalhadores',advogado:'Dr. Helena Duarte',tipo:'Trabalhista'},
+      {id:'p4',numero:'0003333-44.2026.4.02.0001',cliente:'José & Irmãos',tribunal:'TRF da 2ª Região',vara:'4ª Vara Federal',parte:'Receita Federal',advogado:'Dr. Beatriz Souza',tipo:'Tributário'},
+      {id:'p5',numero:'0005555-66.2026.8.26.0001',cliente:'Paula Mendes',tribunal:'Tribunal de Justiça de SP',vara:'5ª Vara Cível',parte:'Construtora Beta',advogado:'Dr. Rafael Lima',tipo:'Cível'},
+      {id:'p6',numero:'0007777-88.2022.8.12.0102',cliente:'Carlos Nogueira',tribunal:'TJ do Rio de Janeiro',vara:'6ª Vara Cível',parte:'Banco Alfa',advogado:'Dr. Helena Duarte',tipo:'Cível'},
+    ],
+    ints:[
+      {id:'i1',proc:'p1',tipo:'Intimação para manifestação',conteudo:'Processo nº 0001234-56.2026.8.00.0001. Fica Vossa Senhoria intimado(a) para, no prazo de 15 (quinze) dias, apresentar manifestação acerca da contestação.',pub:ymdRel(-4),dias:15,status:'confirmado',inicio:ymdRel(-3),venc:ymdRel(11),hist:[{d:ymdRel(-4),t:'Intimação recebida'},{d:ymdRel(-4),t:'Informações extraídas'},{d:ymdRel(-3),t:'Prazo confirmado pelo advogado'}]},
+      {id:'i2',proc:'p3',tipo:'Intimação para ciência de sentença',conteudo:'Processo 0001111-22.2024.5.03.0011. Prazo: 8 dias. Ciência da sentença de mérito.',pub:ymdRel(-2),dias:8,status:'confirmado',inicio:ymdRel(-1),venc:ymdRel(7),hist:[{d:ymdRel(-2),t:'Intimação recebida'},{d:ymdRel(-2),t:'Informações extraídas'},{d:ymdRel(-1),t:'Prazo confirmado pelo advogado'}]},
+      {id:'i3',proc:'p2',tipo:'Intimação para réplica',conteudo:'Processo 0009876-54.2025.8.02.0103. Prazo de 5 dias para réplica.',pub:ymdRel(-1),dias:5,status:'confirmado',inicio:todayIso(),venc:ymdRel(5),hist:[{d:ymdRel(-1),t:'Intimação recebida'},{d:ymdRel(-1),t:'Informações extraídas'},{d:todayIso(),t:'Prazo confirmado pelo advogado'}]},
+      {id:'i4',proc:'p5',tipo:'Intimação para emenda à inicial',conteudo:'Processo 0005555-66.2026.8.26.0001. Prazo de 10 dias para emenda.',pub:ymdRel(-6),dias:10,status:'NOVA',hist:[{d:ymdRel(-6),t:'Intimação recebida'}]},
+      {id:'i5',proc:'p4',tipo:'Intimação para alegações finais',conteudo:'Prazo de 15 dias para alegações finais.',pub:todayIso(),dias:15,status:'NOVA',hist:[{d:todayIso(),t:'Intimação recebida'}]},
+      {id:'i6',proc:'p6',tipo:'Intimação para recolhimento de custas',conteudo:'Prazo de 5 dias para recolhimento de custas.',pub:ymdRel(-30),dias:5,status:'concluido',inicio:ymdRel(-29),venc:ymdRel(-24),hist:[{d:ymdRel(-30),t:'Intimação recebida'},{d:ymdRel(-29),t:'Prazo confirmado'},{d:ymdRel(-24),t:'Prazo final'}]},
+    ],
+    tarefas:[
+      {id:'t1',titulo:'Elaborar minuta de contestação',proc:'p1',prio:'alta',done:false},
+      {id:'t2',titulo:'Reunir documentos da réplica',proc:'p2',prio:'media',done:false},
+      {id:'t3',titulo:'Enviar recurso ao tribunal',proc:'p3',prio:'alta',done:false},
+      {id:'t4',titulo:'Recolher custas processuais',proc:'p6',prio:'baixa',done:false},
+      {id:'t5',titulo:'Preparar alegações finais',proc:'p4',prio:'media',done:false},
+    ],
+    notifs:[
+      {id:'n1',ic:'🔴',tipo:'crit',tit:'Prazo vence em 2 dias',msg:'Intimação para manifestação — Processo 0001234-56.2026.8.00.0001',when:new Date().toISOString(),read:false,link:'processo:p1'},
+      {id:'n2',ic:'🟠',tipo:'warn',tit:'Prazo próximo do vencimento',msg:'Ciência de sentença — Processo 0001111-22.2024.5.03.0011',when:new Date(Date.now()-3600e3).toISOString(),read:false,link:'processo:p3'},
+      {id:'n3',ic:'🆕',tipo:'info',tit:'Nova intimação recebida',msg:'Intimação para alegações finais aguarda revisão',when:new Date(Date.now()-5*3600e3).toISOString(),read:true,link:'intimacoes'},
+    ],
+    logs:[],
+    config:{tema:'light',regra:'uteis',alertaDias:2,notif:false,notifPush:false,notifEmail:false,restritaSenha:'juris123'},
+  };
+}
+
+/* ---------- SUPABASE (nuvem) ---------- */
+const SUPABASE_URL='https://undmlerdeympavndkdxw.supabase.co';
+const SUPABASE_KEY='sb_publishable_CrbLs0k4EWK5LG-fbgljuA_CgvePqtI';
+const DB_TABLE='app_data';
+const supa=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const sup=supa; // alias
+let AUTH=null; // {id,email} do usuário autenticado no Supabase
+function suaveMsg(err){
+  const m=(err&&err.message)||String(err||'Erro');
+  if(/relation .* does not exist|could not find|does not exist/i.test(m))return 'O banco de dados ainda não foi configurado: execute o SQL da tabela no Supabase (SQL Editor).';
+  if(/invalid api key|invalid jwt|Unauthorized/i.test(m))return 'Chave de acesso inválida. Confira as chaves do Supabase.';
+  if(/invalid login credentials|Invalid login credentials/i.test(m))return 'E-mail ou senha incorretos.';
+  return m;
+}
+
+/* ---------- PERSISTÊNCIA (nuvem) ---------- */
+async function loadDB(){
+  const {data}=await supa.from(DB_TABLE).select('data').eq('user_id',AUTH.id).maybeSingle();
+  if(data&&data.data){DB=data.data;return;}
+  let legacy=null;
+  try{const s=localStorage.getItem(NS+AUTH.email);if(s)legacy=JSON.parse(s);}catch(e){}
+  DB=(legacy&&legacy.user)?legacy:seed();
+  DB.user=DB.user||{nome:'',email:AUTH.email};
+  DB.user.email=AUTH.email;
+  await saveDB();
+}
+async function saveDB(){
+  if(!AUTH)return;
+  try{
+    await sup.from(DB_TABLE).upsert({user_id:AUTH.id,data:DB,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+  }catch(e){console.error('saveDB',e);}
+}
+function logAtv(txt){if(!DB||!DB.logs)return;DB.logs.unshift({when:new Date().toISOString(),txt:txt,who:AUTH?AUTH.email:''});if(DB.logs.length>80)DB.logs.length=80;saveDB();}
+function addNotif(obj){obj.id='n'+Date.now();obj.read=false;obj.when=new Date().toISOString();DB.notifs.unshift(obj);saveDB();}
+
+/* ---------- AUTENTICAÇÃO ---------- */
+function entrarPainel(){$('#loginScreen').classList.add('hidden');$('#app').classList.remove('hidden');initApp();}
+async function doLogin(){
+  const e=$('#loginEmail').value.trim(),p=$('#loginPass').value;
+  $('#loginErr').textContent='';
+  if(!e||!p){$('#loginErr').textContent='Preencha e-mail e senha.';return;}
+  try{
+    const {data,error}=await sup.auth.signInWithPassword({email:e,password:p});
+    if(error){$('#loginErr').textContent=suaveMsg(error);return;}
+    AUTH={id:data.user.id,email:data.user.email||e};SESSION={email:AUTH.email};
+    try{await loadDB();}catch(er){$('#loginErr').textContent=suaveMsg(er);return;}
+    logAtv('Login realizado no painel');
+    localStorage.removeItem(NS+'remembered');
+    entrarPainel();
+  }catch(er){$('#loginErr').textContent=suaveMsg(er);}
+}
+function showAuth(which){
+  document.querySelectorAll('#authTabs .auth-tab').forEach(el=>el.classList.toggle('active',el.dataset.a===which));
+  $('#auth-login').classList.toggle('hidden',which!=='login');
+  $('#auth-register').classList.toggle('hidden',which!=='register');
+  $('#loginErr').textContent='';$('#regErr').textContent='';
+}
+async function doRegister(){
+  const n=$('#regName').value.trim(),e=$('#regEmail').value.trim(),p=$('#regPass').value,p2=$('#regPass2').value;
+  const licCode=$('#regCode')?$('#regCode').value.trim():'';
+  const err=$('#regErr');err.textContent='';
+  if(!n){err.textContent='Informe seu nome completo.';return;}
+  if(!/\S+@\S+\.\S+/.test(e)){err.textContent='Informe um e-mail válido.';return;}
+  if(p.length<6){err.textContent='A senha deve ter no mínimo 6 caracteres.';return;}
+  if(p!==p2){err.textContent='As senhas não coincidem.';return;}
+  if(!licCode){err.textContent='Informe o código de licença da sua conta.';return;}
+  try{
+    // o código padrão é ADVOGADO_EM_DIA; também aceita códigos registrados na tabela de licenças
+    if(licCode!=='ADVOGADO_EM_DIA'){
+      const {data:lic,error:le}=await sup.from('licenses').select('codigo').eq('codigo',licCode).maybeSingle();
+      if(le){err.textContent=suaveMsg(le);return;}
+      if(!lic){err.textContent='Código de licença inválido. Verifique com o responsável.';return;}
+    }
+    const {data,error}=await sup.auth.signUp({email:e,password:p});
+    if(error){err.textContent=suaveMsg(error);return;}
+    const u=data.user;
+    if(!u){err.textContent='Não foi possível criar a conta.';return;}
+    if(!data.session){err.textContent='Conta criada! Confirme seu e-mail (veja a caixa de entrada) e depois faça login.';return;}
+    AUTH={id:u.id,email:u.email||e};SESSION={email:AUTH.email};
+    DB=seed();DB.user={nome:n,email:e};
+    await saveDB();
+    logAtv('Conta criada: '+e);
+    entrarPainel();
+    toast('Conta criada com sucesso. Bem-vindo(a)!','ok');
+  }catch(er){err.textContent=suaveMsg(er);}
+}
+async function logout(){await sup.auth.signOut().catch(()=>{});AUTH=null;DB=null;SESSION=null;localStorage.removeItem(NS+'remembered');$('#app').classList.add('hidden');$('#loginScreen').classList.remove('hidden');showAuth('login');}
+function doRecover(){
+  const e=($('#loginEmail').value||'').trim();
+  if(!e){toast('Digite seu e-mail para recuperar a senha.','warn');return;}
+  sup.auth.resetPasswordForEmail(e,{redirectTo:'https://heitorsantosreis41-rgb.github.io/jurisprazo/'}).then(()=>toast('Enviamos um link de recuperação para seu e-mail.','ok')).catch(er=>toast(suaveMsg(er),'crit'));
+}
+
+async function salvarNovaSenha(){
+  const p=$('#recPass').value,p2=$('#recPass2').value,err=$('#recErr');
+  err.textContent='';
+  if(p.length<6){err.textContent='A senha deve ter no mínimo 6 caracteres.';return;}
+  if(p!==p2){err.textContent='As senhas não coincidem.';return;}
+  const {error}=await sup.auth.updateUser({password:p}).catch(e=>({error:e}));
+  if(error){err.textContent=suaveMsg(error);return;}
+  toast('Senha atualizada com sucesso!','ok');
+  $('#recoverScreen').classList.add('hidden');
+  $('#loginScreen').classList.remove('hidden');
+  $('#loginEmail').value=AUTH&&AUTH.email?AUTH.email:'';
+  $('#recPass').value='';$('#recPass2').value='';
+  try{await sup.auth.signOut().catch(()=>{});}catch(e){}
+}
+function mostrarRecuperacao(){
+  $('#recoverScreen').classList.remove('hidden');
+  $('#loginScreen').classList.add('hidden');
+}
+
+/* ---------- CÁLCULO DE PRAZO (configurável) ---------- */
+function isUteis(d){const w=parseYMD(d).getDay();return w!==0&&w!==6;}
+function addPrazo(inicio,dias,regra){
+  const x=new Date(parseYMD(inicio));let n=0;
+  while(n<dias){x.setDate(x.getDate()+1);if(regra==='corridos'||isUteis(iso(x)))n++;}
+  return iso(x);
+}
+function inferPrazo(i){
+  const regra=DB.config.regra;
+  if(!i.inicio)return{inicio:null,venc:null,incerto:true,motivo:'A data inicial não foi determinada. A contagem pode variar conforme a data de publicação e o regime (dias úteis/corridos).'};
+  if(!i.dias)return{inicio:i.inicio,venc:null,incerto:true,motivo:'O prazo informado não foi identificado com segurança. A data precisa ser conferida pelo advogado.'};
+  return{inicio:i.inicio,venc:addPrazo(i.inicio,i.dias,regra),incerto:false,regra:regra};
+}
+
+/* ---------- HELPERS ---------- */
+function proc(id){return DB.procs.find(p=>p.id===id);}
+function intsDeProc(id){return DB.ints.filter(i=>i.proc===id);}
+function cronStatus(i){
+  if(i.status==='concluido')return{key:'done',chip:'done',txt:'Concluído'};
+  if(i.status!=='confirmado')return{key:'muted',chip:'muted',txt:'Revisão'};
+  const r=relDays(i.venc);
+  if(r<0)return{key:'crit',chip:'crit',txt:'Atrasado'};
+  if(r<=2)return{key:'crit',chip:'crit',txt:r===0?'Vence hoje':r===1?'Vence amanhã':'Vence em 2 dias'};
+  if(r<=7)return{key:'warn',chip:'warn',txt:`Vence em ${r} dias`};
+  return{key:'ok',chip:'ok',txt:`Vence em ${r} dias`};
+}
+function countFor(k){
+  if(!DB)return 0;
+  if(k==='count_new')return DB.ints.filter(i=>i.status==='NOVA').length;
+  if(k==='count_near')return DB.ints.filter(i=>i.status==='confirmado'&&relDays(i.venc)>=0&&relDays(i.venc)<=2).length;
+  if(k==='count_unread')return DB.notifs.filter(n=>!n.read).length;
+  return 0;
+}
+function renderNav(){
+  const h=$('#sideNav');h.innerHTML='';let g='';
+  MENU.forEach(m=>{
+    if(m.group!==g){g=m.group;h.insertAdjacentHTML('beforeend',`<div class="nav-group-label">${m.group}</div>`);}
+    let badge='';const n=countFor(m.badge);if(m.badge&&n>0)badge=`<span class="badge">${n}</span>`;
+    h.insertAdjacentHTML('beforeend',`<div class="nav-item ${ROUTE===m.id?'active':''}" onclick="nav('${m.id}')"><span class="ic">${m.ic}</span>${m.label}${badge}</div>`);
+  });
+}
+function nav(r){ROUTE=r;closeSidebar();renderNav();const t=MENU.find(m=>m.id===r);$('#topTitle').textContent=t?t.label:'';render();}
+function toggleSidebar(){$('#sidebar').classList.toggle('open');}
+function closeSidebar(){$('#sidebar').classList.remove('open');}
+function render(){
+  renderNav();
+  const unread=countFor('count_unread');
+  $('#bellDot').style.display=unread>0?'block':'none';
+  $('#userName').textContent=DB.user.nome;$('#userEmail').textContent=DB.user.email;
+  $('#userAvatar').textContent=DB.user.nome.split(' ').map(w=>w[0]).join('').slice(0,2);
+  const V={inicio:viewInicio,intimacoes:viewIntimacoes,processos:viewProcessos,calendario:viewCalendario,prazos:viewPrazos,tarefas:viewTarefas,notificacoes:viewNotif,relatorios:viewRelatorios,configuracoes:viewConfig,restrita:viewRestrita};
+  const c=$('#content');c.innerHTML=(V[ROUTE]||viewInicio)();c.scrollTop=0;
+}
+
+/* =========================================================
+   VIEW: INÍCIO
+   ========================================================= */
+function viewInicio(){
+  const confirmed=DB.ints.filter(i=>i.status==='confirmado');
+  const novas=DB.ints.filter(i=>i.status==='NOVA').length;
+  const proximos=confirmed.filter(i=>relDays(i.venc)>=0&&relDays(i.venc)<=7).length;
+  const v2=confirmed.filter(i=>relDays(i.venc)>=0&&relDays(i.venc)<=2).length;
+  const atras=confirmed.filter(i=>relDays(i.venc)<0).length;
+  const stats=[
+    {ic:'📥',color:'#0d9488',bg:'var(--accent-soft)',n:novas,l:'Intimações novas',nav:'intimacoes'},
+    {ic:'⏰',color:'#ea580c',bg:'var(--warning-soft)',n:proximos,l:'Prazos próximos (7d)',nav:'prazos'},
+    {ic:'🔔',color:'#dc2626',bg:'var(--critical-soft)',n:v2,l:'Vencendo em 2 dias',nav:'prazos'},
+    {ic:'⚠️',color:'#6b7280',bg:'var(--done-soft)',n:atras,l:'Prazos atrasados',nav:'prazos'},
+  ];
+  const sorted=confirmed.slice().sort((a,b)=>a.venc.localeCompare(b.venc));
+  return `<div class="page-head">
+      <div><h1>Bem-vindo(a), ${esc(DB.user.nome.split(' ')[0])} 👋</h1><div class="desc">Resumo do painel — ${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}.</div></div>
+      <button class="btn btn-primary" onclick="openNewIntimacao()">+ Nova Intimação</button></div>
+    <div class="grid g4 mb16">${stats.map(s=>`<div class="stat-card" onclick="nav('${s.nav}')"><div class="sic" style="background:${s.bg}">${s.i}</div><div><b style="color:${s.color}">${s.n}</b><div class="lbl">${s.l}</div></div></div>`).join('')}</div>
+    <div class="section-title">⚠️ Próximos prazos</div>
+    <div class="section-sub">Prazos agendados com vencimento nos próximos dias.</div>
+    ${sorted.length?`<div class="grid g2">${sorted.slice(0,6).map(dlineCard).join('')}</div>`:'<div class="empty"><div class="big">🗓️</div>Nenhum prazo agendado.</div>'}
+    ${sorted.length>6?`<div class="mt16"><button class="btn btn-soft btn-sm" onclick="nav('prazos')">Ver todos os prazos →</button></div>`:''}`;
+}
+function dlineCard(i){
+  const st=cronStatus(i),p=proc(i.proc);
+  return `<div class="dline-card ${st.key}" onclick="openPrazo('${i.id}')">
+    <div class="dline-top"><span class="chip ${st.chip}">${st.txt}</span><span style="font-size:13px;color:var(--muted)">${esc(p.tipo)}</span></div>
+    <div class="dline-title">${esc(i.tipo)}</div>
+    <div class="dline-meta"><span>⚖️ ${esc(p.numero)}</span><span>👤 ${esc(p.cliente)}</span></div>
+    <div class="dline-foot"><span class="dline-date">Vencimento: <b style="color:var(--text)">${fmt(i.venc)}</b></span><button class="btn btn-soft btn-sm" onclick="event.stopPropagation();openPrazo('${i.id}')">Ver prazo</button></div>
+  </div>`;
+}
+
+/* =========================================================
+   VIEW: INTIMAÇÕES
+   ========================================================= */
+function viewIntimacoes(){
+  return `<div class="page-head"><div><h1>📥 Intimações</h1><div class="desc">Capture intimações e o sistema identifica prazos automaticamente.</div></div><button class="btn btn-primary" onclick="openNewIntimacao()">+ Nova Intimação</button></div>
+  <div class="card mb16"><div class="card-pad">
+    <div class="grid g3" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+      <button class="btn btn-soft" style="padding:14px" onclick="openNewIntimacao('upload')">📄 Upload de PDF/documento</button>
+      <button class="btn btn-soft" style="padding:14px" onclick="openNewIntimacao('paste')">📋 Colar texto da intimação</button>
+      <button class="btn btn-soft" style="padding:14px" onclick="openNewIntimacao('manual')">✍️ Entrada manual</button>
+    </div>
+    <div class="msg">💡 Integração por API com sistemas de tribunais será disponibilizada futuramente.</div>
+  </div></div>
+  <div class="section-title mt16">Intimações recebidas</div>
+  <div class="card"><table class="table">
+    <thead><tr><th>Processo</th><th>Tipo</th><th>Publicação</th><th>Prazo</th><th>Vencimento</th><th>Status</th></tr></thead>
+    <tbody>${DB.ints.slice().reverse().map(i=>{const p=proc(i.proc),st=stChip(i.status);return `<tr onclick="openIntimacao('${i.id}')"><td class="mono">${esc(p.numero)}</td><td>${esc(i.tipo)}</td><td>${fmt(i.pub)}</td><td>${i.dias?i.dias+' dias':'—'}</td><td>${fmt(i.venc)}</td><td>${st}</td></tr>`;}).join('')}</tbody>
+  </table></div>`;
+}
+function stChip(st){const m={NOVA:['Nova','muted'],confirmado:['Prazo agendado','ok'],concluido:['Concluído','done']};const[k,c]=m[st]||[st,'muted'];return `<span class="chip ${c}">${k}</span>`;}
+
+/* =========================================================
+   VIEW: PROCESSOS
+   ========================================================= */
+function viewProcessos(){
+  return `<div class="page-head"><div><h1>⚖️ Processos</h1><div class="desc">${DB.procs.length} processos cadastrados.</div></div><button class="btn btn-primary" onclick="novoProcesso()">+ Novo Processo</button></div>
+  <div class="card"><table class="table">
+    <thead><tr><th>Nº do processo</th><th>Cliente</th><th>Tribunal</th><th>Vara</th><th>Parte contrária</th><th>Prazos</th></tr></thead>
+    <tbody>${DB.procs.map(p=>`<tr onclick="openProcesso('${p.id}')"><td class="mono">${esc(p.numero)}</td><td>${esc(p.cliente)}</td><td>${esc(p.tribunal)}</td><td>${esc(p.vara)}</td><td>${esc(p.parte)}</td><td>${intsDeProc(p.id).length}</td></tr>`).join('')}</tbody>
+  </table></div>`;
+}
+function openProcesso(id){
+  const p=proc(id);if(!p)return;
+  const ints=intsDeProc(id);
+  const confirmed=ints.filter(i=>i.status==='confirmado');
+  $('#topTitle').textContent='Processo';
+  renderNav();
+  $('#content').innerHTML=`
+  <button class="btn btn-outline btn-sm mb16" onclick="nav('processos')">← Processos</button>
+  <div class="card card-pad mb16">
+    <div class="flex" style="align-items:flex-start;gap:16px;flex-wrap:wrap">
+      <div class="logo-mark" style="width:44px;height:44px;font-size:20px">⚖️</div>
+      <div style="flex:1;min-width:200px"><h2 style="font-size:22px;letter-spacing:-.5px">${esc(p.cliente)} <span class="chip muted">${esc(p.tipo)}</span></h2><div class="mono" style="margin-top:4px">${esc(p.numero)}</div></div>
+      <button class="btn btn-soft btn-sm" onclick="addIntimacaoProc('${p.id}')">+ Intimação</button>
+    </div>
+  </div>
+  <div class="grid g2 mb16">
+    <div class="card card-pad"><div class="section-title">Informações</div><div class="kv">
+      <div><div class="k">Tribunal</div><div class="v">${esc(p.tribunal)}</div></div>
+      <div><div class="k">Vara</div><div class="v">${esc(p.vara)}</div></div>
+      <div><div class="k">Parte contrária</div><div class="v">${esc(p.parte)}</div></div>
+      <div><div class="k">Advogado</div><div class="v">${esc(p.advogado)}</div></div>
+    </div></div>
+    <div class="card card-pad"><div class="section-title">Prazos</div>${confirmed.length?confirmed.map(dlineMini).join(''):'<div class="empty" style="padding:20px">Sem prazos agendados.</div>'}</div>
+  </div>
+  <div class="grid g2">
+    <div class="card card-pad"><div class="section-title">Intimações (${ints.length})</div>${ints.length?ints.slice().reverse().map(i=>`<div class="log-item" style="cursor:pointer" onclick="openIntimacao('${i.id}')"><div class="when">${fmt(i.pub)}</div><div>${esc(i.tipo)} ${stChip(i.status)}</div></div>`).join(''):'<div class="empty">Nenhuma intimação.</div>'}</div>
+    <div class="card card-pad"><div class="section-title">Tarefas</div>${DB.tarefas.filter(t=>t.proc===id).map(tarefaRow).join('')||'<div class="empty">Nenhuma tarefa.</div>'}</div>
+  </div>`;
+}
+function dlineMini(i){const st=cronStatus(i);return `<div class="log-item"><div class="when">${fmt(i.venc)}</div><div>${esc(i.tipo)} <span class="chip ${st.chip}">${st.txt}</span></div></div>`;}
+
+/* =========================================================
+   VIEW: CALENDÁRIO
+   ========================================================= */
+function viewCalendario(){
+  const m=CALCUR.getMonth(),y=CALCUR.getFullYear();
+  const seg=`<div class="seg-group">${['month','week','day'].map(v=>`<div class="seg ${CALVIEW===v?'active':''}" onclick="setCalView('${v}')">${v==='month'?'Mês':v==='week'?'Semana':'Dia'}</div>`).join('')}</div>`;
+  const toolbar=`<div class="cal-toolbar">
+    <button class="btn btn-outline btn-sm" onclick="calShift(-1)">‹</button>
+    <button class="btn btn-outline btn-sm" onclick="calToday()">Hoje</button>
+    <span class="month-title">${MONTHS[m]} ${y}</span>
+    <button class="btn btn-outline btn-sm" onclick="calShift(1)">›</button>
+    <div class="spacer"></div>${seg}</div>`;
+  const legend=`<div class="cal-legend">
+    <span class="li"><span class="sw" style="background:var(--critical)"></span>Prazo crítico</span>
+    <span class="li"><span class="sw" style="background:var(--warning)"></span>Prazo próximo</span>
+    <span class="li"><span class="sw" style="background:var(--ok)"></span>Prazo futuro</span>
+    <span class="li"><span class="sw" style="background:var(--done)"></span>Prazo concluído</span></div>`;
+  return `<div class="page-head"><div><h1>📅 Calendário jurídico</h1><div class="desc">Prazos aparecem automaticamente com cores por status.</div></div></div>
+  ${toolbar}${CALVIEW==='month'?calMonth():CALVIEW==='week'?calWeek():calDay()}${legend}`;
+}
+function calItemsOn(ds){return DB.ints.filter(i=>i.status==='confirmado'&&i.venc===ds).map(i=>{const st=cronStatus(i),p=proc(i.proc);return `<div class="cal-item ${st.key}" onclick="event.stopPropagation();openPrazo('${i.id}')">${esc(i.tipo)}</div>`;}).join('');}
+function calMonth(){
+  const y=CALCUR.getFullYear(),m=CALCUR.getMonth();
+  const first=new Date(y,m,1);const start=new Date(first);start.setDate(first.getDate()-first.getDay());
+  let h=`<div class="cal-month">${DIAS.map(d=>`<div class="cal-dow">${d}</div>`).join('')}`;
+  for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const ds=iso(d);const other=d.getMonth()!==m;const today=ds===todayIso();
+    h+=`<div class="cal-cell ${other?'other':''} ${today?'today':''}" onclick="openDay('${ds}')"><div class="dnum">${d.getDate()}</div>${calItemsOn(ds)}</div>`;}
+  return h+'</div>';
+}
+function calWeek(){
+  const start=new Date(CALCUR);start.setDate(start.getDate()-start.getDay());
+  let h=`<div class="cal-week">`;
+  for(let i=0;i<7;i++){const d=new Date(start);d.setDate(start.getDate()+i);const ds=iso(d);
+    h+=`<div class="cal-day cal-cell ${ds===todayIso()?'today':''}" onclick="openDay('${ds}')"><div class="dnum">${DIAS[i]} ${d.getDate()}</div>${calItemsOn(ds)}</div>`;}
+  return h+'</div>';
+}
+function calDay(){
+  const ds=iso(CALCUR);
+  return `<div class="card card-pad"><div class="section-title">${fmtW(ds)}</div>${calItemsOn(ds)||'<div class="empty">Sem prazos neste dia.</div>'}</div>`;
+}
+function calShift(d){const x=new Date(CALCUR);if(CALVIEW==='month')x.setMonth(x.getMonth()+d);else x.setDate(x.getDate()+d*7);CALCUR=x;render();}
+function calToday(){CALCUR=new Date();render();}
+function setCalView(v){CALVIEW=v;render();}
+function openDay(ds){CALCUR=parseYMD(ds);CALVIEW='day';render();}
+
+/* =========================================================
+   VIEW: PRAZOS
+   ========================================================= */
+function viewPrazos(){
+  const all=DB.ints.filter(i=>i.status==='confirmado').sort((a,b)=>a.venc.localeCompare(b.venc));
+  return `<div class="page-head"><div><h1>⏰ Prazos</h1><div class="desc">Todos os prazos agendados e seu status.</div></div></div>
+  <div class="card"><table class="table">
+    <thead><tr><th>Prazo</th><th>Processo</th><th>Cliente</th><th>Início</th><th>Vencimento</th><th>Status</th></tr></thead>
+    <tbody>${all.map(i=>{const s=cronStatus(i),p=proc(i.proc);return `<tr onclick="openPrazo('${i.id}')"><td>${esc(i.tipo)}</td><td class="mono">${esc(p.numero)}</td><td>${esc(p.cliente)}</td><td>${fmt(i.inicio)}</td><td><b>${fmt(i.venc)}</b></td><td><span class="chip ${s.chip}">${s.txt}</span></td></tr>`;}).join('')}</tbody>
+  </table></div>`;
+}
+
+/* =========================================================
+   VIEW: TAREFAS
+   ========================================================= */
+function viewTarefas(){
+  return `<div class="page-head"><div><h1>✅ Tarefas</h1><div class="desc">Tarefas vinculadas aos processos.</div></div><button class="btn btn-primary" onclick="novaTarefa()">+ Nova Tarefa</button></div>
+  <div class="card"><table class="table">
+    <thead><tr><th></th><th>Tarefa</th><th>Processo</th><th>Prioridade</th><th></th></tr></thead>
+    <tbody>${DB.tarefas.map(tarefaRow).join('')}</tbody>
+  </table></div>`;
+}
+function tarefaRow(t){const p=proc(t.proc);const pr={alta:['Alta','crit'],media:['Média','warn'],baixa:['Baixa','muted']};const[k,c]=pr[t.prio]||['Média','warn'];
+  return `<tr><td><input type="checkbox" ${t.done?'checked':''} onclick="toggleTarefa('${t.id}')"></td><td style="${t.done?'text-decoration:line-through;color:var(--muted)':''}">${esc(t.titulo)}</td><td class="mono">${esc(p.numero)}</td><td><span class="chip ${c}">${k}</span></td><td><button class="btn btn-ghost btn-sm" onclick="delTarefa('${t.id}')">✕</button></td></tr>`;}
+function toggleTarefa(id){const t=DB.tarefas.find(x=>x.id===id);t.done=!t.done;saveDB();render();}
+function delTarefa(id){DB.tarefas=DB.tarefas.filter(x=>x.id!==id);logAtv('Tarefa excluída');saveDB();render();}
+function novaTarefa(){
+  modalHead('✅ Nova Tarefa');
+  modalBody(`<div class="field"><label>Título da tarefa</label><input id="nt-titulo" placeholder="Descreva a tarefa"></div>
+    <div class="fld"><div class="field"><label>Processo</label><select id="nt-proc">${DB.procs.map(p=>`<option value="${p.id}">${esc(p.cliente)} — ${esc(p.numero)}</option>`).join('')}</select></div>
+    <div class="field"><label>Prioridade</label><select id="nt-prio"><option value="media">Média</option><option value="alta">Alta</option><option value="baixa">Baixa</option></select></div></div>`);
+  modalFoot(`<button class="btn btn-outline" onclick="closeModal()">Cancelar</button><button class="btn btn-primary" onclick="salvarNovaTarefa()">Criar</button>`);
+  openModal();
+}
+function salvarNovaTarefa(){const t=$('#nt-titulo').value.trim();if(!t){toast('Informe o título','crit');return;}DB.tarefas.push({id:'t'+Date.now(),titulo:t,proc:$('#nt-proc').value,prio:$('#nt-prio').value,done:false});logAtv('Tarefa criada: '+t);saveDB();closeModal();render();}
+
+/* =========================================================
+   VIEW: NOTIFICAÇÕES
+   ========================================================= */
+function viewNotif(){
+  return `<div class="page-head"><div><h1>🔔 Notificações</h1><div class="desc">Alertas de prazos e atualizações do sistema.</div></div></div>
+  <div class="mb16"><button class="btn btn-soft btn-sm" onclick="marcarTodasLidas()">Marcar todas como lidas</button></div>
+  <div class="card">${DB.notifs.map(n=>{
+    const ago=notifAgo(n.when);
+    return `<div class="notif-item ${n.read?'':'unread'}" onclick="lerNotif('${n.id}')">
+      <div class="nic" style="background:${n.tipo==='crit'?'var(--critical-soft)':n.tipo==='warn'?'var(--warning-soft)':'var(--accent-soft)'}">${n.ic}</div>
+      <div style="flex:1"><b>${esc(n.tit)}</b><p>${esc(n.msg)}</p><div class="time">${ago}</div>
+      <div class="nactions">
+        ${n.link&&n.link.startsWith('processo')?`<button class="btn btn-outline btn-sm" onclick="event.stopPropagation();lerNotif('${n.id}')">Ver processo</button>`:''}
+        ${n.link&&n.link==='intimacoes'?`<button class="btn btn-outline btn-sm" onclick="event.stopPropagation();nav('intimacoes')">Ver intimações</button>`:''}
+        ${n.link&&n.link.startsWith('processo')?`<button class="btn btn-soft btn-sm" onclick="event.stopPropagation();marcarConcluidoNotif('${n.id}')">Marcar como concluído</button>`:''}
+      </div></div></div>`;}).join('')||'<div class="empty"><div class="big">🔕</div>Sem notificações.</div>'}</div>`;
+}
+function notifAgo(isoStr){const d=new Date(isoStr),now=new Date();const s=Math.round((now-d)/1000);if(s<60)return'agora';if(s<3600)return Math.round(s/60)+' min atrás';if(s<86400)return Math.round(s/3600)+' h atrás';return fmt(isoStr.slice(0,10));}
+function marcarTodasLidas(){DB.notifs.forEach(n=>n.read=true);saveDB();render();}
+function lerNotif(id){const n=DB.notifs.find(x=>x.id===id);n.read=true;saveDB();renderNav();if(n.link&&n.link.startsWith('processo'))openProcesso(n.link.split(':')[1]);else if(n.link==='intimacoes')nav('intimacoes');}
+function marcarConcluidoNotif(id){const n=DB.notifs.find(x=>x.id===id);n.read=true;saveDB();if(n.link&&n.link.startsWith('processo')){const pid=n.link.split(':')[1];const i=DB.ints.find(x=>x.proc===pid&&x.status==='confirmado');if(i){i.status='concluido';i.hist.push({d:todayIso(),t:'Prazo concluído'});logAtv('Prazo concluído: '+i.tipo);}saveDB();}render();toast('Prazo marcado como concluído','ok');}
+
+/* =========================================================
+   VIEW: RELATÓRIOS
+   ========================================================= */
+function viewRelatorios(){
+  const confirmed=DB.ints.filter(i=>i.status==='confirmado');
+  const concluidos=DB.ints.filter(i=>i.status==='concluido').length;
+  const atrasados=confirmed.filter(i=>relDays(i.venc)<0).length;
+  const emDia=confirmed.filter(i=>relDays(i.venc)>=0).length;
+  const total=confirmed.length;
+  const pct=total?Math.round(emDia/total*100):0;
+  return `<div class="page-head"><div><h1>📊 Relatórios</h1><div class="desc">Visão geral da sua gestão de prazos.</div></div></div>
+  <div class="grid g4 mb16">
+    <div class="stat-card"><div class="sic" style="background:var(--ok-soft)">✅</div><div><b>${concluidos}</b><div class="lbl">Prazos concluídos</div></div></div>
+    <div class="stat-card"><div class="sic" style="background:var(--ok-soft)">📈</div><div><b>${pct}%</b><div class="lbl">Dentro do prazo</div></div></div>
+    <div class="stat-card"><div class="sic" style="background:var(--warning-soft)">⏰</div><div><b>${emDia}</b><div class="lbl">Em dia</div></div></div>
+    <div class="stat-card"><div class="sic" style="background:var(--critical-soft)">⚠️</div><div><b>${atrasados}</b><div class="lbl">Atrasados</div></div></div>
+  </div>
+  <div class="grid g2">
+    <div class="card card-pad"><div class="section-title">Prazos por status</div>
+      ${[['Concluídos',concluidos],['Em dia',emDia],['Atrasados',atrasados]].map(([l,v])=>`<div class="log-item"><div>${l}</div><div class="spacer"></div><b>${v}</b></div>`).join('')}</div>
+    <div class="card card-pad"><div class="section-title">Atividades recentes</div>
+      ${DB.logs.slice(0,8).map(l=>`<div class="log-item"><span class="when">${fmt(l.when.slice(0,10))} ${l.when.slice(11,16)}</span><div class="spacer"></div><span>${esc(l.txt)}</span></div>`).join('')||'<div class="empty">Sem registros.</div>'}</div>
+  </div>`;
+}
+
+/* =========================================================
+   VIEW: CONFIGURAÇÕES
+   ========================================================= */
+function viewConfig(){
+  const c=DB.config;
+  return `<div class="page-head"><div><h1>⚙️ Configurações</h1><div class="desc">Preferências e regras de cálculo de prazos.</div></div></div>
+  <div class="grid g2">
+    <div class="card card-pad"><div class="section-title">Aparência</div>
+      <div class="setting-row"><div><b>Tema escuro</b><p>Alterna entre modo claro e escuro.</p></div>${switchHTML(c.tema==='dark',()=>toggleTheme())}</div>
+    </div>
+    <div class="card card-pad"><div class="section-title">Cálculo de prazos</div>
+      <div class="setting-row"><div><b>Contagem padrão</b><p>Regra aplicada ao calcular o vencimento.</p></div>
+        <select style="padding:9px;border:1px solid var(--border-2);border-radius:8px;background:var(--surface)" onchange="setRegra(this.value)">
+          <option value="uteis" ${c.regra==='uteis'?'selected':''}>Dias úteis</option>
+          <option value="corridos" ${c.regra==='corridos'?'selected':''}>Dias corridos</option>
+        </select></div>
+      <div class="setting-row"><div><b>Alerta antes do vencimento</b><p>Dias de antecedência para disparar o alerta.</p></div>
+        <div class="flex"><input type="number" min="1" max="15" value="${c.alertaDias}" style="width:70px;padding:8px;border:1px solid var(--border-2);border-radius:8px;background:var(--surface)" onchange="DB.config.alertaDias=+this.value;saveDB();toast('Preferência de alerta salva','ok')"><span>dias</span></div></div>
+    </div>
+    <div class="card card-pad"><div class="section-title">Notificações</div>
+      <div class="setting-row"><div><b>Notificações do navegador</b><p>Alertas de prazo no navegador (Web Notification).</p></div>${switchHTML(c.notif,()=>requestNotify('notif'))}</div>
+      <div class="setting-row"><div><b>Web Push / PWA</b><p>Alertas no celular quando instalado como aplicativo.</p></div>${switchHTML(c.notifPush,()=>requestNotify('notifPush'))}</div>
+      <div class="setting-row"><div><b>Notificações por e-mail</b><p>Resumo de prazos por e-mail.</p></div>${switchHTML(c.notifEmail,()=>requestNotify('notifEmail'))}</div>
+    </div>
+    <div class="card card-pad"><div class="section-title">Segurança & auditoria</div>
+      <div class="setting-row"><div><b>Sessão atual</b><p>Autenticado como:</p></div><b class="mono" style="font-size:12.5px">${esc(SESSION.email)}</b></div>
+      <div class="setting-row"><div><b>Senha da área restrita</b><p>Defina a senha que libera a página protegida (🔐 Área restrita).</p></div>
+        <div class="flex" style="justify-content:flex-end"><input type="password" id="cfg-senha" value="${esc(c.restritaSenha||'')}" style="width:120px;padding:8px;border:1px solid var(--border-2);border-radius:8px;background:var(--surface)"><button class="btn btn-soft btn-sm" onclick="salvarSenhaRestrita()">Salvar</button></div></div>
+      <div class="setting-row"><div><b>Logs de atividades</b><p>Registro de ações (${DB.logs.length} eventos).</p></div><button class="btn btn-soft btn-sm" onclick="nav('relatorios')">Ver logs</button></div>
+      <div class="setting-row"><div><b>Sair do painel</b><p>Encerrar a sessão atual.</p></div><button class="btn btn-outline btn-sm" onclick="logout()">Sair</button></div>
+    </div>
+  </div>`;
+}
+function switchHTML(checked,fn){return `<div class="switch"><input type="checkbox" ${checked?'checked':''} onchange="(${fn})()"><span class="track"></span></div>`;}
+function setRegra(v){DB.config.regra=v;saveDB();toast('Regra de cálculo atualizada','ok');}
+function toggleTheme(){DB.config.tema=DB.config.tema==='dark'?'claro':'dark';applyTheme();saveDB();render();}
+function applyTheme(){document.documentElement.dataset.theme=DB.config.tema==='dark'?'dark':'light';$('#themeBtn').textContent=DB.config.tema==='dark'?'☀️':'🌙';}
+function requestNotify(kind){
+  DB.config[kind]=!DB.config[kind];saveDB();
+  if(kind==='notif'&&typeof Notification!=='undefined'&&Notification.permission==='default')Notification.requestPermission().then(p=>toast(p==='granted'?'Notificações ativadas ✓':'Permissão negada',p==='granted'?'ok':'crit'));
+  render();
+}
+function salvarSenhaRestrita(){
+  const v=$('#cfg-senha').value.trim();
+  if(v.length<4){toast('A senha deve ter no mínimo 4 caracteres','crit');return;}
+  DB.config.restritaSenha=v;RESTRITA_LOCKED=true;saveDB();logAtv('Senha da área restrita atualizada');toast('Senha da área restrita salva','ok');render();
+}
+
+/* =========================================================
+   VIEW: ÁREA RESTRITA (protegida por senha)
+   ========================================================= */
+function viewRestrita(){
+  if(RESTRITA_LOCKED){
+    return `<div class="page-head"><div><h1>Área restrita</h1><div class="desc">Esta página está protegida e só pode ser acessada com a senha definida.</div></div></div>
+    <div style="max-width:460px;margin:40px auto">
+      <div class="card card-pad">
+        <div style="text-align:center;margin-bottom:18px"><div class="logo-mark" style="width:52px;height:52px;font-size:24px;margin:0 auto 12px">🔐</div>
+        <h3 style="font-size:18px">Área bloqueada</h3><p class="msg">Digite a senha para liberar o acesso.</p></div>
+        <div class="field"><label>Senha de acesso</label><input type="password" id="rst-senha" placeholder="••••••••" onkeydown="if(event.key==='Enter')doUnlockRestrita()"></div>
+        <div class="errline" id="rstErr"></div>
+        <button class="btn btn-primary btn-block" onclick="doUnlockRestrita()">Liberar acesso</button>
+        <div class="msg" style="text-align:center">💡 Configure ou altere a senha em <b>Configurações</b>.</div>
+      </div>
+    </div>`;
+  }
+  // conteúdo liberado
+  return `<div class="page-head"><div><h1>Área restrita</h1><div class="desc">Acesso liberado com a senha correta.</div></div>
+    <button class="btn btn-outline" onclick="lockRestrita()">🔒 Bloquear novamente</button></div>
+  <div class="grid g2 mb16">
+    <div class="card card-pad"><div class="section-title">🔓 Conteúdo confidencial</div>
+      <p style="color:var(--muted);font-size:13.5px;margin-bottom:12px">Esta área contém dados sensíveis acessíveis apenas por quem sabe a senha.</p>
+      <div class="log-item"><div class="when">${new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}</div><div>Último desbloqueio registrado na auditoria.</div></div>
+      <div class="log-item"><div class="when">${DB.user.email}</div><div>Usuário autenticado nesta sessão.</div></div>
+    </div>
+    <div class="card card-pad"><div class="section-title">🛡️ Auditoria de acesso</div>
+      ${DB.logs.filter(l=>/restrit|senha|bloque/i.test(l.txt)).slice(0,6).map(l=>`<div class="log-item"><span class="when">${fmt(l.when.slice(0,10))} ${l.when.slice(11,16)}</span><div class="spacer"></div><span>${esc(l.txt)}</span></div>`).join('')||'<div class="empty">Nenhum acesso registrado ainda.</div>'}
+    </div>
+  </div>`;
+}
+function doUnlockRestrita(){
+  const p=$('#rst-senha')?$('#rst-senha').value:'';
+  $('#rstErr').textContent='';
+  if(p===DB.config.restritaSenha){RESTRITA_LOCKED=false;logAtv('Área restrita liberada (senha correta)');saveDB();toast('Acesso liberado','ok');render();}
+  else{$('#rstErr').textContent='Senha incorreta. Acesso negado.';}
+}
+function lockRestrita(){RESTRITA_LOCKED=true;logAtv('Área restrita bloqueada');saveDB();render();}
+
+/* =========================================================
+   CAPTURA DE INTIMAÇÃO
+   ========================================================= */
+function openNewIntimacao(tab){openCaptura(tab||'paste');}
+function sampleText(){return `Intimação judicial
+
+Processo nº 0001234-56.2026.8.00.0001
+Tribunal de Justiça do Estado de São Paulo
+1ª Vara Cível
+
+Fica Vossa Senhoria intimado(a) para, no prazo de 15 (quinze) dias úteis, apresentar manifestação acerca da contestação ofertada.
+
+Publicado em 20/08/2026
+
+Parte: Empresa XYZ Ltda x João Silva`;}
+function openCaptura(tab){
+  const tabs=[['upload','📄','Upload de PDF'],['paste','📋','Colar texto'],['manual','✍️','Manual']];
+  modalHead('📥 Nova Intimação');
+  modalBody(`
+    <div class="tabs">${tabs.map(([id,ic,lb])=>`<div class="tab ${tab===id?'active':''}" data-tab="${id}" onclick="capturaTab('${id}')">${ic} ${lb}</div>`).join('')}</div>
+    <div class="tab-pane ${tab==='upload'?'active':''}" id="pane-upload">
+      <div class="dropzone" onclick="$('#dz-file').click()" ondragover="this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="dzDrop(event)">
+        <div class="dz-ic">📄</div><div><b>Arraste um PDF ou documento</b><br>ou clique para selecionar</div>
+      </div>
+      <div class="msg" id="dz-msg"></div>
+      <input type="file" id="dz-file" accept=".pdf,.txt,.doc,.docx" style="display:none" onchange="dzP(this.files)">
+      <div class="warn-banner mt16">📄 <div>Em produção, o PDF passa por <b>OCR</b> e <b>extração por IA</b>. Nesta demonstração, o arquivo é simulado com um texto de exemplo.</div></div>
+    </div>
+    <div class="tab-pane ${tab==='paste'?'active':''}" id="pane-paste">
+      <label style="font-size:13px;font-weight:600">Cole o conteúdo da intimação</label>
+      <textarea class="txtarea" id="pasteArea">${esc(sampleText())}</textarea>
+      <div class="msg">🔍 A IA identificará processo, tribunal, vara, tipo, prazo e datas automaticamente.</div>
+    </div>
+    <div class="tab-pane ${tab==='manual'?'active':''}" id="pane-manual">
+      <div class="fld"><div class="field"><label>Processo</label><select id="cm-proc">${DB.procs.map(p=>`<option value="${p.id}">${esc(p.cliente)} — ${esc(p.numero)}</option>`).join('')}</select></div>
+      <div class="field"><label>Tipo de intimação</label><input id="cm-tipo" placeholder="Ex.: Intimação para manifestação"></div></div>
+      <div class="fld"><div class="field"><label>Data da publicação</label><input id="cm-pub" type="date" value="${todayIso()}"></div>
+      <div class="field"><label>Prazo (dias)</label><input id="cm-dias" type="number" min="1" placeholder="ex.: 15"></div></div>
+      <div class="field"><label>Conteúdo</label><textarea class="txtarea" style="min-height:80px" id="cm-conteudo"></textarea></div>
+      <div class="confirm-banner">💡 Confira as informações e confirme a data final antes de registrar o prazo.</div>
+      <div class="mt16"><button class="btn btn-primary" onclick="capturaManual()">Enviar intimação</button></div>
+    </div>`);
+  modalFoot(`<button class="btn btn-outline" onclick="closeModal()">Cancelar</button><button class="btn btn-primary" id="capturaBtn" onclick="extrairIntimacao()">Extrair com IA →</button>`);
+  $('#capturaBtn').style.display=tab==='manual'?'none':'';
+  openModal();
+}
+function capturaTab(id){
+  ['upload','paste','manual'].forEach(t=>{$('#pane-'+t).classList.toggle('active',t===id);});
+  document.querySelectorAll('.tabs .tab').forEach(el=>el.classList.toggle('active',el.dataset.tab===id));
+  $('#capturaBtn').style.display=id==='manual'?'none':'';
+}
+let dzName='';
+function dzP(files){const f=files[0];if(!f)return;dzName=f.name;$('#dz-msg').innerHTML='📎 <b>'+esc(f.name)+'</b> ('+f.size+' bytes) — pronto para processar.';}
+function dzDrop(e){e.preventDefault();e.currentTarget.classList.remove('drag');dzP(e.dataTransfer.files);}
+function extrairIntimacao(){
+  const btn=$('#capturaBtn');btn.disabled=true;btn.textContent='Processando (OCR + IA)...';
+  const texto=dzName&&$('#pane-upload').classList.contains('active')?sampleText():($('#pasteArea').value);
+  setTimeout(()=>{PENDING=parseIntim(texto);showRevisao();},900);
+}
+/* extração heurística (simula a IA) */
+function parseIntim(t){
+  const r={numero:'',tribunal:'',vara:'',tipo:'',pub:'',dias:null,texto:t};
+  let m=t.match(/\d{7}-?\d{2}\.\d{4}\.\d\.\d{2}\.\d{4}/);
+  r.numero=m?m[0]:((t.match(/\d{5,}[\d\-\.]{5,}/)||[''])[0]);
+  if(/TRT|trabalho/i.test(t))r.tribunal='Justiça do Trabalho (TRT)';
+  else if(/TRF|federal/i.test(t))r.tribunal='Justiça Federal (TRF)';
+  else{const tm=t.match(/(Tribunal de Justiça[^.\n]*|TRT[^\n]*|TRF[^\n]*)/i);r.tribunal=tm?tm[1].trim():'';}
+  m=t.match(/(\d{1,2}ª\s*Vara[^\n.]*|Vara\s+[^\n.]*)/i);r.vara=m?m[1].trim():'';
+  m=t.match(/(intimad[oa][^.\n]*)/i);r.tipo=m?(m[1].replace(/^para\s+/i,'').split(/[.:]/)[0].trim()):'Intimação';
+  m=t.match(/(\d{1,2}\/\d{1,2}\/\d{4})/);r.pub=m?m[1]:'';
+  m=t.match(/prazo\s+de\s+(\d{1,3})/i)||t.match(/(\d{1,3})\s*(?:dias?\s*(?:úteis)?|di)/i);
+  if(m)r.dias=parseInt(m[1],10);
+  return r;
+}
+function showRevisao(){
+  const e=PENDING;
+  const pubIso=e.pub?(f=>{const p=e.pub.split('/');return p[2]+'-'+p[1]+'-'+p[0];})():todayIso();
+  const fields=[['Nº do processo',e.numero],['Tribunal',e.tribunal],['Vara',e.vara],['Tipo de intimação',e.tipo],['Data da publicação',e.pub],['Prazo informado',e.dias?e.dias+' dias':'']];
+  const complete=!!(e.numero&&e.dias&&e.pub);
+  modalHead('🧠 IA — Informações extraídas');
+  modalBody(`
+    <div class="confirm-banner">💡 <div>Confira as informações e confirme a data final antes de registrar o prazo. A IA é um auxílio, não substitui a análise jurídica.</div></div>
+    <div class="mt16 fld">${fields.map(([k,v])=>`<div class="field-cell"><div class="k">${k}</div><div class="v ${v?'':'editable'}" style="${v?'':'color:var(--warning)'}">${v?esc(v):'<span class="empty-v">não identificado</span>'}</div></div>`).join('')}</div>
+    ${complete?'':'<div class="warn-banner">⚠️ <div>Dados incompletos ou ambíguos. A revisão do advogado é <b>obrigatória</b> antes de calcular o prazo.</div></div>'}
+    <div class="mt16 field"><label>Início do prazo (data inicial)</label><input type="date" id="rev-inicio" value="${pubIso}"></div>`);
+  modalFoot(`<button class="btn btn-outline" onclick="closeModal()">Cancelar</button><button class="btn btn-primary" onclick="criarIntimacaoRevisao()">Calcular prazo →</button>`);
+  openModal();
+}
+function criarIntimacaoRevisao(){
+  const e=PENDING;const inicio=$('#rev-inicio').value;
+  let numero=e.numero;if(!numero){numero=DB.procs[0].numero;}
+  let proc=DB.procs.find(p=>p.numero===numero);
+  if(!proc){proc={id:'p'+Date.now(),numero:numero,cliente:'Novo cliente',tribunal:e.tribunal||'—',vara:e.vara||'—',parte:'—',advogado:DB.user.nome,tipo:'Cível'};DB.procs.push(proc);}
+  const nova={id:'i'+Date.now(),proc:proc.id,tipo:e.tipo||'Intimação',conteudo:e.texto,pub:inicio,dias:e.dias,inicio:inicio,venc:null,status:'NOVA',hist:[{d:todayIso(),t:'Intimação recebida'},{d:todayIso(),t:'Informações extraídas'}]};
+  DB.ints.push(nova);logAtv('Nova intimação criada: '+nova.tipo);saveDB();
+  addNotif({ic:'🆕',tipo:'info',tit:'Nova intimação recebida',msg:nova.tipo+' aguarda revisão'});
+  closeModal();
+  openRevisao(nova.id);
+}
+/* fluxo manual */
+function capturaManual(){
+  const procId=$('#cm-proc').value,tipo=$('#cm-tipo').value.trim()||'Intimação',pub=$('#cm-pub').value,dias=parseInt($('#cm-dias').value)||null,conteudo=$('#cm-conteudo').value;
+  if(!tipo){toast('Informe o tipo','crit');return;}
+  const nova={id:'i'+Date.now(),proc:procId,tipo:tipo,conteudo:conteudo,pub:pub,dias:dias,inicio:pub,venc:null,status:'NOVA',hist:[{d:todayIso(),t:'Intimação registrada manualmente'}]};
+  DB.ints.push(nova);logAtv('Intimação registrada manualmente: '+tipo);saveDB();closeModal();openRevisao(nova.id);
+}
+
+/* =========================================================
+   REVISÃO DO PRAZO
+   ========================================================= */
+function openRevisao(intId){
+  const im=DB.ints.find(i=>i.id===intId);if(!im)return;
+  ROUTE='revisao';$('#topTitle').textContent='Revisão da intimação';renderNav();
+  const calc=inferPrazo(im);const p=proc(im.proc);
+  $('#content').innerHTML=`
+  <div class="page-head"><div><h1>Revisão da intimação</h1><div class="desc">Confira os dados e calcule o vencimento do prazo.</div></div><button class="btn btn-outline" onclick="nav('intimacoes')">Cancelar</button></div>
+  <div class="grid g2">
+    <div class="card card-pad">
+      <div class="section-title">Conteúdo identificado</div>
+      <div class="kv">
+        <div><div class="k">Processo</div><div class="v mono">${esc(p.numero)}</div></div>
+        <div><div class="k">Tipo</div><div class="v">${esc(im.tipo)}</div></div>
+        <div><div class="k">Publicação</div><div class="v">${fmt(im.pub)}</div></div>
+        <div><div class="k">Prazo informado</div><div class="v">${im.dias?im.dias+' dias':'—'}</div></div>
+      </div>
+      <div class="mt16 field"><label>Data inicial</label><input type="date" id="rv-inicio" value="${im.inicio||todayIso()}" onchange="rvRecalc('${im.id}')"></div>
+      <div class="field"><label>Prazo (dias)</label><input type="number" id="rv-dias" value="${im.dias||''}" min="1" onchange="rvRecalc('${im.id}')"></div>
+      <div class="field"><label>Regra de contagem</label><select id="rv-regra" onchange="rvRecalc('${im.id}')">
+        <option value="uteis" ${DB.config.regra==='uteis'?'selected':''}>Dias úteis</option>
+        <option value="corridos" ${DB.config.regra==='corridos'?'selected':''}>Dias corridos</option></select></div>
+    </div>
+    <div class="card card-pad">
+      <div class="section-title">📅 Prazo calculado</div>
+      <div class="prazo-box">
+        <div class="p"><div class="k">Início do prazo</div><div class="v">${fmt(im.inicio)}</div></div>
+        <div class="p"><div class="k">Prazo</div><div class="v">${im.dias?im.dias+' dias':'—'}</div><div class="sub">${DB.config.regra==='uteis'?'dias úteis':'dias corridos'}</div></div>
+        <div class="p"><div class="k">Vencimento</div><div class="v big" id="rv-venc">${calc.venc?fmt(calc.venc):'?'}</div></div>
+      </div>
+      ${calc.incerto?`<div class="warn-banner">⚠️ <div><b>A data do prazo precisa ser conferida pelo advogado.</b><br>${esc(calc.motivo)}</div></div>`:`<div class="confirm-banner">✓ Cálculo realizado com base na regra selecionada. Confirme para agendar e disparar o alerta ${DB.config.alertaDias} dias antes.</div>`}
+      <div class="mt16 flex"><button class="btn btn-primary" onclick="confirmarPrazo('${im.id}')">✓ Confirmar prazo</button></div>
+    </div>
+  </div>`;
+}
+function rvRecalc(id){const im=DB.ints.find(i=>i.id===id);im.inicio=$('#rv-inicio').value;im.dias=parseInt($('#rv-dias').value)||null;DB.config.regra=$('#rv-regra').value;const c=inferPrazo(im);$('#rv-venc').textContent=c.venc?fmt(c.venc):'?';saveDB();}
+function confirmarPrazo(id){
+  const im=DB.ints.find(i=>i.id===id);if(!im)return;
+  const calc=inferPrazo(im);
+  if(!calc.venc){toast('Confira os dados antes de confirmar','crit');return;}
+  im.venc=calc.venc;im.status='confirmado';im.confirmadoPor=SESSION.email;im.confirmadoEm=new Date().toISOString();
+  const alertaDia=iso(addDays(parseYMD(im.venc),-DB.config.alertaDias));
+  im.alertaDia=alertaDia;
+  im.hist=im.hist||[];
+  im.hist.push({d:todayIso(),t:'Prazo confirmado pelo advogado'});
+  im.hist.push({d:alertaDia,t:'Alerta agendado ('+DB.config.alertaDias+' dias antes)'});
+  logAtv('Prazo confirmado e agendado: '+im.tipo);
+  saveDB();
+  addNotif({ic:'🔔',tipo:'ok',tit:'Prazo agendado',msg:im.tipo+' — vence em '+fmt(im.venc)});
+  if(DB.config.notif&&typeof Notification!=='undefined'&&Notification.permission==='granted'){try{new Notification('Prazo agendado',{body:im.tipo+' vence em '+fmt(im.venc)});}catch(e){}}
+  toast('Prazo agendado para '+fmt(im.venc),'ok');
+  nav('prazos');
+}
+
+/* =========================================================
+   MODAL + AÇÕES
+   ========================================================= */
+function openModal(){$('#modalBackdrop').classList.add('open');}
+function closeModal(){$('#modalBackdrop').classList.remove('open');}
+function modalHead(h){$('#modal').innerHTML=`<div class="modal-head"><b>${h}</b><button class="icon-btn" onclick="closeModal()">✕</button></div>`;}
+function modalBody(b){$('#modal').insertAdjacentHTML('beforeend',`<div class="modal-body">${b}</div>`);}
+function modalFoot(f){$('#modal').insertAdjacentHTML('beforeend',`<div class="modal-foot">${f}</div>`);}
+function openPrazo(id){const im=DB.ints.find(i=>i.id===id);if(!im)return;const p=proc(im.proc),s=cronStatus(im);
+  modalHead('⏰ Prazo');
+  modalBody(`<div class="kv mb16">
+      <div><div class="k">Prazo</div><div class="v">${esc(im.tipo)}</div></div>
+      <div><div class="k">Status</div><div class="v"><span class="chip ${s.chip}">${s.txt}</span></div></div>
+      <div><div class="k">Processo</div><div class="v mono">${esc(p.numero)}</div></div>
+      <div><div class="k">Cliente</div><div class="v">${esc(p.cliente)}</div></div>
+      <div><div class="k">Início</div><div class="v">${fmt(im.inicio)}</div></div>
+      <div><div class="k">Vencimento</div><div class="v">${fmt(im.venc)}</div></div>
+    </div>
+    <div class="mt16 timeline">${(im.hist||[]).map(h=>`<div class="tl-item ${h.t==='Prazo final'||h.t==='Prazo concluído'?'done':''}"><div class="d">${fmt(h.d)}</div><div class="t">${esc(h.t)}</div></div>`).join('')}</div>`);
+  modalFoot(im.status==='confirmado'?
+    `<button class="btn btn-ghost btn-sm" onclick="cancelarPrazo('${im.id}')">Cancelar prazo</button>
+     <button class="btn btn-soft btn-sm" onclick="closeModal();openProcesso('${im.proc}')">Ver processo</button>
+     <button class="btn btn-primary btn-sm" onclick="marcarConcluido('${im.id}')">Marcar como concluído</button>`
+    :'<button class="btn btn-primary" onclick="closeModal()">Fechar</button>');
+  openModal();
+}
+function marcarConcluido(id){const im=DB.ints.find(i=>i.id===id);im.status='concluido';im.hist.push({d:todayIso(),t:'Prazo concluído'});logAtv('Prazo concluído: '+im.tipo);saveDB();closeModal();render();toast('Prazo marcado como concluído','ok');}
+function cancelarPrazo(id){const im=DB.ints.find(i=>i.id===id);im.status='NOVA';im.venc=null;im.hist.push({d:todayIso(),t:'Prazo cancelado/reaberto'});saveDB();closeModal();render();}
+function openIntimacao(id){const im=DB.ints.find(i=>i.id===id);if(!im)return;const p=proc(im.proc);
+  modalHead('📥 Intimação');
+  modalBody(`${stChip(im.status)}
+    <div class="mt16 kv">
+      <div><div class="k">Tipo</div><div class="v">${esc(im.tipo)}</div></div>
+      <div><div class="k">Processo</div><div class="v mono">${esc(p.numero)}</div></div>
+      <div><div class="k">Publicação</div><div class="v">${fmt(im.pub)}</div></div>
+      <div><div class="k">Prazo</div><div class="v">${im.dias?im.dias+' dias':'—'}</div></div>
+      ${im.venc?`<div><div class="k">Vencimento</div><div class="v">${fmt(im.venc)}</div></div>`:''}
+      ${im.confirmadoEm?`<div><div class="k">Confirmado por</div><div class="v">${esc(im.confirmadoPor)} em ${fmt(im.confirmadoEm.slice(0,10))}</div></div>`:''}
+    </div>
+    ${im.conteudo?`<div class="mt16"><div style="font-size:12px;color:var(--muted-2);text-transform:uppercase;font-weight:700;letter-spacing:.4px">Conteúdo</div><p style="font-size:13.5px;color:var(--muted);margin-top:6px;white-space:pre-wrap">${esc(im.conteudo)}</p></div>`:''}
+    <div class="mt16 timeline">${(im.hist||[]).map(h=>`<div class="tl-item ${h.t==='Prazo concluído'?'done':''}"><div class="d">${fmt(h.d)}</div><div class="t">${esc(h.t)}</div></div>`).join('')}</div>`);
+  modalFoot(im.status==='NOVA'?`<button class="btn btn-primary" onclick="closeModal();openRevisao('${im.id}')">Calcular prazo →</button>`:'<button class="btn btn-primary" onclick="closeModal()">Fechar</button>');
+  openModal();
+}
+function addIntimacaoProc(pid){PENDING=null;openCaptura('manual');}
+
+/* =========================================================
+   NOVO PROCESSO
+   ========================================================= */
+function novoProcesso(){
+  modalHead('⚖️ Novo Processo');
+  modalBody(`<div class="fld"><div class="field"><label>Número do processo</label><input id="np-numero" placeholder="0000000-00.0000.0.00.0000"></div><div class="field"><label>Cliente</label><input id="np-cliente"></div></div>
+  <div class="fld"><div class="field"><label>Tribunal</label><input id="np-tribunal"></div><div class="field"><label>Vara</label><input id="np-vara"></div></div>
+  <div class="fld"><div class="field"><label>Parte contrária</label><input id="np-parte"></div><div class="field"><label>Tipo</label><select id="np-tipo"><option>Cível</option><option>Família</option><option>Trabalhista</option><option>Tributário</option><option>Criminal</option></select></div></div>`);
+  modalFoot(`<button class="btn btn-outline" onclick="closeModal()">Cancelar</button><button class="btn btn-primary" onclick="salvarNovoProcesso()">Criar</button>`);
+  openModal();
+}
+function salvarNovoProcesso(){const n=$('#np-numero').value.trim();if(!n){toast('Informe o número do processo','crit');return;}DB.procs.push({id:'p'+Date.now(),numero:n,cliente:$('#np-cliente').value||'Novo cliente',tribunal:$('#np-tribunal').value||'—',vara:$('#np-vara').value||'—',parte:$('#np-parte').value||'—',advogado:DB.user.nome,tipo:$('#np-tipo').value});logAtv('Processo criado: '+n);saveDB();closeModal();render();toast('Processo criado','ok');}
+
+/* =========================================================
+   TOAST / INIT
+   ========================================================= */
+function toast(t,kind){const d=document.createElement('div');d.className='toast '+(kind||'');d.innerHTML=`<b>${esc(t)}</b>`;$('#toasts').appendChild(d);setTimeout(()=>d.remove(),3400);}
+let RECOVERING=false;
+async function iniciarAcesso(){
+  // sem portão de licença: o código é exigido apenas no CADASTRO. Login direto por e-mail/senha.
+  $('#loginScreen').classList.remove('hidden');
+  // monitora eventos de autenticação (ex.: link de recuperação de senha)
+  sup.auth.onAuthStateChange((event,session)=>{
+    if(event==='PASSWORD_RECOVERY'){
+      RECOVERING=true;
+      AUTH={id:session.user.id,email:session.user.email};
+      mostrarRecuperacao();
+    } else if(event==='SIGNED_OUT'){
+      RECOVERING=false;
+    }
+  });
+  // 2º: se já há sessão ativa no Supabase (normal), entra direto no painel
+  try{
+    const {data:{session}}=await sup.auth.getSession();
+    if(session&&session.user&&!RECOVERING){
+      AUTH={id:session.user.id,email:session.user.email};
+      SESSION={email:session.user.email};
+      try{await loadDB();}catch(e){console.error(e);return;}
+      entrarPainel();
+    }
+  }catch(e){console.error(e);}
+}
+function initApp(){applyTheme();ROUTE='inicio';RESTRITA_LOCKED=true;render();}
+/* executa o fluxo de acesso ao carregar a página */
+iniciarAcesso();
+</script>
+</body>
+</html>
